@@ -1,7 +1,7 @@
 'use strict';
 
-const jwt        = require('jsonwebtoken');
-const { User }   = require('../models');
+const jwt      = require('jsonwebtoken');
+const { User } = require('../models');
 
 const protect = async (req, res, next) => {
   const auth = req.headers.authorization;
@@ -9,11 +9,11 @@ const protect = async (req, res, next) => {
     return res.status(401).json({ message: 'Not authorised' });
   try {
     const decoded = jwt.verify(auth.split(' ')[1], process.env.JWT_SECRET);
-    // Sequelize: findByPk instead of findById, exclude passwordHash manually
     const user = await User.findByPk(decoded.id, {
       attributes: { exclude: ['passwordHash'] },
     });
-    if (!user) return res.status(401).json({ message: 'User not found' });
+    if (!user)            return res.status(401).json({ message: 'User not found' });
+    if (!user.is_active)  return res.status(401).json({ message: 'Account deactivated' });
     req.user = user;
     next();
   } catch {

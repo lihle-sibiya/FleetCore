@@ -18,7 +18,12 @@ export default function Login() {
       login(data);
       navigate('/');
     } catch (err) {
-      setError(err.response?.data?.message || 'Invalid credentials');
+      if (!err.response) {
+        // No response at all: backend is down, wrong URL, or blocked by CORS
+        setError('Cannot reach the server. Please check your connection or contact your admin.');
+      } else {
+        setError(err.response.data?.message || 'Sign in failed');
+      }
     } finally { setLoading(false); }
   };
 
@@ -74,14 +79,14 @@ export default function Login() {
           <p style={{ color:'#6b7280', fontSize:14, marginBottom:32 }}>Welcome back. Enter your credentials to continue.</p>
 
           {error && (
-            <div style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:9, padding:'11px 14px', marginBottom:20, color:'#b91c1c', fontSize:13.5, display:'flex', gap:8, alignItems:'center' }}>
+            <div role="alert" style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:9, padding:'11px 14px', marginBottom:20, color:'#b91c1c', fontSize:13.5, display:'flex', gap:8, alignItems:'center' }}>
               ⚠ {error}
             </div>
           )}
 
           <div style={{ marginBottom:18 }}>
             <label style={{ display:'block', fontSize:13, fontWeight:500, color:'#374151', marginBottom:6 }}>Email address</label>
-            <input {...{type:'email', value:form.email, placeholder:'admin@fleetcore.co.za', style:inp,
+            <input {...{type:'email', value:form.email, placeholder:'you@company.co.za', autoComplete:'username', style:inp,
               onChange:e => setForm(f=>({...f,email:e.target.value})),
               onKeyDown:e => e.key==='Enter' && submit(),
               onFocus:e => e.target.style.borderColor='#3b82f6',
@@ -91,7 +96,7 @@ export default function Login() {
 
           <div style={{ marginBottom:28 }}>
             <label style={{ display:'block', fontSize:13, fontWeight:500, color:'#374151', marginBottom:6 }}>Password</label>
-            <input {...{type:'password', value:form.password, placeholder:'••••••••', style:inp,
+            <input {...{type:'password', value:form.password, placeholder:'••••••••', autoComplete:'current-password', style:inp,
               onChange:e => setForm(f=>({...f,password:e.target.value})),
               onKeyDown:e => e.key==='Enter' && submit(),
               onFocus:e => e.target.style.borderColor='#3b82f6',
@@ -108,14 +113,9 @@ export default function Login() {
             onMouseLeave={e => { if(!loading) e.currentTarget.style.background='#3b82f6'; }}
           >{loading ? 'Signing in…' : 'Sign in →'}</button>
 
-          <div style={{ marginTop:28, padding:16, background:'#fff', border:'1px solid #e5e7eb', borderRadius:11 }}>
-            <div style={{ fontSize:11, fontWeight:600, color:'#374151', marginBottom:8, textTransform:'uppercase', letterSpacing:'0.5px' }}>Demo credentials</div>
-            <div style={{ fontSize:13, color:'#6b7280', lineHeight:2 }}>
-              <div>Admin: <span style={{ color:'#3b82f6', fontFamily:'monospace' }}>admin@fleetcore.co.za</span></div>
-              <div>Clerk: <span style={{ color:'#3b82f6', fontFamily:'monospace' }}>clerk@fleetcore.co.za</span></div>
-              <div style={{ marginTop:4 }}>Password: <span style={{ fontFamily:'monospace', background:'#f3f4f6', padding:'1px 7px', borderRadius:4 }}>Demo1234!</span></div>
-            </div>
-          </div>
+          <p style={{ marginTop:24, fontSize:12.5, color:'#9ca3af', textAlign:'center' }}>
+            Need an account? Ask your FleetCore administrator.
+          </p>
         </div>
       </div>
     </div>

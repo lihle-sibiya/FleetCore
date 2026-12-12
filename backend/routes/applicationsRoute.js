@@ -11,7 +11,8 @@ const fullInclude = [
   { model: PrivateCustomer,    as: 'privateCustomer',    required: false },
   { model: DealershipCustomer, as: 'dealershipCustomer', required: false,
     include: [{ model: Dealership, as: 'dealership', attributes: ['id', 'name'] }] },
-  { model: Document,           as: 'documents',          required: false },
+  { model: Document,           as: 'documents',          required: false,
+    attributes: { exclude: ['file_path'] } },
 ];
 
 // GET /api/applications
